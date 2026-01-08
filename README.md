@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="figs/intro-figure.png" alt="MemGovern Logo" width="700"/>
+<img src="figs/figure2.png" alt="MemGovern Figure 2" width="850"/>
 
 <h1 align="center" style="color: #2196F3; font-size: 24px; font-weight: 600; margin: 20px 0; line-height: 1.4;">
   🧠 MemGovern: <span style="color: #555; font-weight: 400; font-size: 18px;"><em>Enhancing Code Agents with Experience Memory</em></span>
