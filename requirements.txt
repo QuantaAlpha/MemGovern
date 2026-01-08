@@ -1,0 +1,5 @@
+# Core runner (provides `python -m sweagent.run.run`)
+sweagent @ git+https://github.com/princeton-nlp/SWE-agent.git
+
+# Utilities used by scripts in this repo
+tqdm>=4.66.0

@@ -102,7 +102,7 @@ MemGovern/
 ├── scripts/               # 📜 Data collection scripts
 │   └── github_scraper.py
 ├── figs/                  # 🖼️ Publication-ready figures
-└── pyproject.toml         # 📦 Dependencies (SWE-Agent compatible)
+└── requirements.txt       # 📦 Runtime deps (installs SWE-agent + utilities)
 ```
 
 ---
@@ -116,16 +116,23 @@ git clone https://github.com/QuantaAlpha/MemGovern.git
 cd MemGovern
 python -m venv .venv
 .venv\Scripts\activate      # Windows
-pip install -e .
+pip install -r requirements.txt
 ```
+
+> Prerequisites: **Python ≥ 3.11**, **Git**, and **Docker** (the provided benchmark configs run with `deployment: docker`).
 
 ### Configuration
 
 Set up your environment variables:
 
 ```bash
-# Required
+# Required (this repo's benchmark config `config/benchmarks/250526_anthropic_filemap_simple_review_sbl.yaml` uses Anthropic)
+export CLAUDE_API_KEY_ROTATION=your_claude_key
+
+# Optional (only if you run OpenAI-based configs)
 export OPENAI_API_KEY=your_openai_key
+
+# Optional (for GitHub scraping scripts)
 export GITHUB_TOKEN=your_github_token
 
 # Optional (for RAG/Search tools)
@@ -136,10 +143,7 @@ export JINA_API_KEY=your_jina_key
 ### Run Benchmark
 
 ```bash
-python -m sweagent.run.run \
-  --config config/benchmarks/250526_anthropic_filemap_simple_review_sbl.yaml \
-  --scratch ./runs/memgovern_exp \
-  --max-parallel 4
+python -m sweagent.run.run --config config/benchmarks/250526_anthropic_filemap_simple_review_sbl.yaml --scratch ./runs/memgovern_exp --max-parallel 4
 ```
 
 ---
