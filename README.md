@@ -122,6 +122,11 @@ pip install -r requirements.txt
 Set up your environment variables:
 
 ```bash
+# Required: point SWE-agent to this repo's config/tools/trajectories
+export SWE_AGENT_CONFIG_DIR="$(pwd)/config"
+export SWE_AGENT_TOOLS_DIR="$(pwd)/tools"
+export SWE_AGENT_TRAJECTORY_DIR="$(pwd)/trajectories"
+
 # Required (this repo's benchmark config `config/benchmarks/250526_anthropic_filemap_simple_review_sbl.yaml` uses Anthropic)
 export CLAUDE_API_KEY_ROTATION=your_claude_key
 
@@ -135,6 +140,23 @@ export GITHUB_TOKEN=your_github_token
 export SERPER_API_KEY=your_serper_key
 export JINA_API_KEY=your_jina_key
 ```
+
+**Windows (PowerShell) equivalent:**
+
+```powershell
+$env:SWE_AGENT_CONFIG_DIR = (Resolve-Path .\\config)
+$env:SWE_AGENT_TOOLS_DIR = (Resolve-Path .\\tools)
+$env:SWE_AGENT_TRAJECTORY_DIR = (Resolve-Path .\\trajectories)
+
+$env:CLAUDE_API_KEY_ROTATION = \"your_claude_key\"
+# optional:
+$env:OPENAI_API_KEY = \"your_openai_key\"
+$env:GITHUB_TOKEN = \"your_github_token\"
+$env:SERPER_API_KEY = \"your_serper_key\"
+$env:JINA_API_KEY = \"your_jina_key\"
+```
+
+> If you see an `AssertionError` mentioning a missing `config/` or `tools/` directory inside your Python `site-packages`, it means the SWE-agent package cannot locate these folders. The `SWE_AGENT_*` variables above fix that.
 
 ### Run Benchmark
 
