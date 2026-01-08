@@ -18,10 +18,6 @@
   <a href="#"><img src="https://img.shields.io/github/stars/QuantaAlpha/MemGovern?style=flat-square&logo=github&color=FFD700" /></a>
 </p>
 
-<p style="font-size: 16px; color: #666; margin: 15px 0; font-weight: 500;">
-  🌐 <a href="README.md" style="text-decoration: none; color: #0066cc;">English</a> | <a href="README_CN.md" style="text-decoration: none; color: #0066cc;">中文</a>
-</p>
-
 </div>
 
 ---
