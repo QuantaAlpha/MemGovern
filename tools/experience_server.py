@@ -12,10 +12,13 @@ import os
 import logging
 
 # ================= Configuration =================
-DB_DIR = "./chroma_db_experience"
-JSON_DATA_PATH = "./experience_data.json"
-MODEL_PATH = "./models/Qwen3-Embedding-0.6B"
-PORT = 9030
+# NOTE: All paths are configurable via environment variables so the server can be
+# started from any working directory.
+DB_DIR = os.environ.get("DB_DIR", "./chroma_db_experience")
+JSON_DATA_PATH = os.environ.get("JSON_DATA_PATH", "./experience_data.json")
+MODEL_PATH = os.environ.get("MODEL_PATH", "./models/Qwen3-Embedding-0.6B")
+HOST = os.environ.get("HOST", "0.0.0.0")
+PORT = int(os.environ.get("PORT", "9030"))
 # =================================================
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -41,6 +44,7 @@ def init_service():
     global collection, experience_data
     try:
         logger.info("Loading Knowledge Base JSON...")
+        logger.info(f"JSON_DATA_PATH={JSON_DATA_PATH}")
         if os.path.exists(JSON_DATA_PATH):
             with open(JSON_DATA_PATH, 'r', encoding='utf-8') as f:
                 experience_data = json.load(f)
@@ -49,6 +53,8 @@ def init_service():
             return False
 
         logger.info("Initializing ChromaDB...")
+        logger.info(f"DB_DIR={DB_DIR}")
+        logger.info(f"MODEL_PATH={MODEL_PATH}")
         # Initialize embedding model (CPU inference)
         emb_fn = LocalQwenEmbedding(MODEL_PATH)
         
@@ -80,6 +86,14 @@ def search():
 
         if not query:
             return jsonify({"success": False, "error": "Missing query"}), 400
+        if collection is None:
+            return jsonify({"success": False, "error": "Server not initialized"}), 500
+
+        # Trace tool calls in the server logs (useful for reproducing runs)
+        try:
+            logger.info(f"[TOOL] /search top_k={top_k} query={str(query)[:200]!r}")
+        except Exception:
+            pass
 
         results = collection.query(
             query_texts=[query],
@@ -91,11 +105,13 @@ def search():
             for i, doc_id in enumerate(results['ids'][0]):
                 meta = results['metadatas'][0][i]
                 score = results['distances'][0][i]
+                exp_item = experience_data.get(doc_id, {}) if isinstance(experience_data, dict) else {}
                 
                 formatted.append({
                     "id": doc_id,  # repo + issue_id
                     "score": score,
-                    "content_preview": meta.get('content_preview', 'No preview available')
+                    "content_preview": meta.get('content_preview', 'No preview available'),
+                    "bug_description": exp_item.get("bug_description"),
                 })
 
         return jsonify({
@@ -115,6 +131,10 @@ def get_experience():
     unique_id = request.args.get('id')
     if not unique_id:
         return jsonify({"success": False, "error": "Missing id parameter"}), 400
+    try:
+        logger.info(f"[TOOL] /get_experience id={str(unique_id)[:200]!r}")
+    except Exception:
+        pass
 
     item = experience_data.get(unique_id)
     if item:
@@ -134,7 +154,7 @@ def get_experience():
 
 if __name__ == '__main__':
     if init_service():
-        logger.info(f"Starting Experience Server on port {PORT}")
-        app.run(host='0.0.0.0', port=PORT)
+        logger.info(f"Starting Experience Server on {HOST}:{PORT}")
+        app.run(host=HOST, port=PORT)
     else:
         logger.error("Failed to start service.")

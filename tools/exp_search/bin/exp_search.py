@@ -8,7 +8,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-SERVER_URL = "http://localhost:9030/search"
+SERVER_URL = os.environ.get("GRAPH_EXP_SEARCH_URL", "http://localhost:9030/search")
 TOPK_ENV = "GRAPH_EXP_SEARCH_TOP_K"
 DATA_FILE = (
     Path(__file__)

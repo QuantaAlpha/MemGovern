@@ -81,6 +81,10 @@
 
 ```
 MemGovern/
+├── data/                  # 📦 Experience DB artifacts (Git LFS)
+│   └── agentic_exp_data_1220_13w_DSnewPrompt/
+│       ├── experience_data.json
+│       └── chroma_db_experience/
 ├── trajectories/          # 🗂️ Model trajectory archives (Git LFS)
 │   ├── gpt4o_*.tar.gz
 │   ├── gemini3_pro_trajectory.tar.gz
@@ -96,73 +100,143 @@ MemGovern/
 │   ├── exp_search/
 │   └── ...
 ├── scripts/               # 📜 Data collection scripts
-│   └── github_scraper.py
+│   ├── github_scraper.py
+│   └── experience_process.py
 ├── figs/                  # 🖼️ Publication-ready figures
 └── requirements.txt       # 📦 Runtime deps (installs SWE-agent + utilities)
 ```
 
 ---
 
-## ⚙️ Quick Start
+## ⚙️ Reproducing MemGovern (Linux + Docker)
 
-### Installation
+MemGovern is implemented as **memory tools + configs** on top of **SWE-agent**. A full run uses **two terminals**:
+
+- **Terminal A**: start the *Experience Server* (vector search + experience lookup)
+- **Terminal B**: run SWE-agent on SWE-bench with a MemGovern config that calls the server tools
+
+> Requirements: **Linux (or WSL2)**, **Python ≥ 3.11**, **Git**, **Docker**.
+>
+> WSL2 note: Windows drives are mounted under `/mnt/` (e.g., `E:\` → `/mnt/e/`).
+
+### 1) Install (this also downloads SWE-agent code)
 
 ```bash
 git clone https://github.com/QuantaAlpha/MemGovern.git
 cd MemGovern
-python -m venv .venv
-.venv\Scripts\activate      # Windows
+
+python3 -m venv SWE
+source SWE/bin/activate
+pip install -U pip
 pip install -r requirements.txt
 ```
 
-> Prerequisites: **Python ≥ 3.11**, **Git**, and **Docker** (the provided benchmark configs run with `deployment: docker`).
+### 2) Prepare MemGovern experience data
 
-### Configuration
+The Experience Server needs **two artifacts**:
 
-Set up your environment variables:
+- **`experience_data.json`**: governed experience cards (key → structured fields, including `bug_description` / `fix_experience`)
+- **`chroma_db_experience/`**: a persistent ChromaDB store used for semantic retrieval
+
+In this repository, we provide them under:
+
+- `data/agentic_exp_data_1220_13w_DSnewPrompt/` (tracked via **Git LFS**)
+
+Place them in a directory (example layout):
+
+```text
+<EXPERIENCE_DATA_DIR>/
+├── experience_data.json
+└── chroma_db_experience/
+    ├── chroma.sqlite3
+    └── <uuid>/
+        ├── data_level0.bin
+        ├── header.bin
+        ├── index_metadata.pickle
+        ├── length.bin
+        └── link_lists.bin
+```
+
+> Notes:
+> - These artifacts are large; we recommend hosting them via **Git LFS** or a separate dataset release.
+> - Retrieval quality depends on using the **same embedding model** at serving time as was used to build the ChromaDB store.
+>
+> In our internal runs, we keep these files under a folder named `agentic_exp_data_1220_13w_DSnewPrompt/`.
+
+### 3) Start the Experience Server (Terminal A)
 
 ```bash
-# Required: point SWE-agent to this repo's config/tools/trajectories
-export SWE_AGENT_CONFIG_DIR="$(pwd)/config"
-export SWE_AGENT_TOOLS_DIR="$(pwd)/tools"
-export SWE_AGENT_TRAJECTORY_DIR="$(pwd)/trajectories"
+cd <MEMGOVERN_ROOT>/data/agentic_exp_data_1220_13w_DSnewPrompt
+source <MEMGOVERN_ROOT>/SWE/bin/activate
 
-# Required (this repo's benchmark config `config/benchmarks/250526_anthropic_filemap_simple_review_sbl.yaml` uses Anthropic)
-export CLAUDE_API_KEY_ROTATION=your_claude_key
+export DB_DIR="$PWD/chroma_db_experience"
+export JSON_DATA_PATH="$PWD/experience_data.json"
+export MODEL_PATH="<PATH_OR_MODEL_ID_FOR_SENTENCE_TRANSFORMERS>"
+export HOST="0.0.0.0"
+export PORT="9030"
 
-# Optional (only if you run OpenAI-based configs)
-export OPENAI_API_KEY=your_openai_key
-
-# Optional (for GitHub scraping scripts)
-export GITHUB_TOKEN=your_github_token
-
-# Optional (for RAG/Search tools)
-export SERPER_API_KEY=your_serper_key
-export JINA_API_KEY=your_jina_key
+python <MEMGOVERN_ROOT>/tools/experience_server.py
 ```
 
-**Windows (PowerShell) equivalent:**
+**How to confirm it is running**
 
-```powershell
-$env:SWE_AGENT_CONFIG_DIR = (Resolve-Path .\\config)
-$env:SWE_AGENT_TOOLS_DIR = (Resolve-Path .\\tools)
-$env:SWE_AGENT_TRAJECTORY_DIR = (Resolve-Path .\\trajectories)
-
-$env:CLAUDE_API_KEY_ROTATION = \"your_claude_key\"
-# optional:
-$env:OPENAI_API_KEY = \"your_openai_key\"
-$env:GITHUB_TOKEN = \"your_github_token\"
-$env:SERPER_API_KEY = \"your_serper_key\"
-$env:JINA_API_KEY = \"your_jina_key\"
-```
-
-> If you see an `AssertionError` mentioning a missing `config/` or `tools/` directory inside your Python `site-packages`, it means the SWE-agent package cannot locate these folders. The `SWE_AGENT_*` variables above fix that.
-
-### Run Benchmark
+In another shell:
 
 ```bash
-python -m sweagent.run.run --config config/benchmarks/250526_anthropic_filemap_simple_review_sbl.yaml --scratch ./runs/memgovern_exp --max-parallel 4
+curl -s http://localhost:9030/health
 ```
+
+You should also see log lines like:
+
+- `[TOOL] /search ...`
+- `[TOOL] /get_experience ...`
+
+when the agent uses the tools (this is the **run-through evidence** we use).
+
+### 4) Run SWE-agent with MemGovern config (Terminal B)
+
+Before running, edit `config/dsv31t_agenticMemSearch_1220_13w.yaml` and replace:
+
+- `agent.model.api_base: YOUR_API_BASE`
+- `agent.model.api_key: YOUR_API_KEY`
+
+```bash
+cd <MEMGOVERN_ROOT>
+source SWE/bin/activate
+
+sweagent run-batch \
+  --config config/dsv31t_agenticMemSearch_1220_13w.yaml \
+  --instances.type swe_bench \
+  --instances.subset verified \
+  --instances.split test \
+  --num_workers 12 \
+  --instances.shuffle=False
+```
+
+**About the config → server wiring**
+
+`config/dsv31t_agenticMemSearch_1220_13w.yaml` sets tool endpoints:
+
+- `GRAPH_EXP_SEARCH_URL`: `http://host.docker.internal:9030/search`
+- `GRAPH_EXP_READ_URL`: `http://host.docker.internal:9030/get_experience`
+
+This is the recommended setup when SWE-agent runs tasks **inside Docker** and the Experience Server runs on the **host**.
+
+### 5) Evaluate (SWE-bench harness)
+
+After the run finishes, evaluate the produced predictions:
+
+```bash
+python -m swebench.harness.run_evaluation \
+  --predictions_path <PATH_TO_PREDS_JSON> \
+  --dataset_name princeton-nlp/SWE-bench_Verified \
+  --run_id <RUN_ID> \
+  --max_workers 8
+```
+
+> The predictions file is typically named `preds.json` under your run’s `trajectories/` output directory.
+>
+> If `python -m swebench...` is not available in your environment, install the SWE-bench harness following the official [SWE-bench](https://github.com/princeton-nlp/SWE-bench) instructions.
 
 ---
 
@@ -170,23 +244,42 @@ python -m sweagent.run.run --config config/benchmarks/250526_anthropic_filemap_s
 
 ### 📊 Data Collection
 
-Scrape GitHub PR data with governance metadata:
+Scrape GitHub PR data (metadata + patch + comments):
 
-```powershell
-python scripts/github_scraper.py `
-  --csv-path data/filtered_by_repo.csv `
-  --output-dir data/scraped `
-  --token $env:GITHUB_TOKEN `
+```bash
+export GITHUB_TOKEN=your_github_token
+python scripts/github_scraper.py \
+  --csv-path <PATH_TO_INPUT_CSV> \
+  --output-dir <OUTPUT_DIR> \
   --chunk-size 200
+```
+
+### 🧾 Experience Governance (Experience Card generation)
+
+We provide `experience_process.py` to transform issue/PR/patch fields into governed experience cards using an LLM.
+It reads an input **parquet** table and writes **JSONL/parquet** with the Experience Card fields.
+
+```bash
+export API_KEY=your_llm_key
+export BASE_URL=your_llm_base_url   # optional if using OpenAI default
+export MODEL=your_model_name
+
+python scripts/experience_process.py \
+  --input <INPUT_PARQUET> \
+  --output <OUTPUT_JSONL_OR_PARQUET> \
+  --output-format jsonl \
+  --max-workers 200
 ```
 
 ### 🧠 Experience Server
 
-Launch the memory retrieval service:
+Launch the memory retrieval service (see “Reproducing MemGovern” above). The server reads these env vars:
 
-```bash
-python tools/experience_server.py --config tools/experience_subagent/config.yaml
-```
+- `DB_DIR`
+- `JSON_DATA_PATH`
+- `MODEL_PATH`
+- `HOST` (default `0.0.0.0`)
+- `PORT` (default `9030`)
 
 ### ⚙️ Config Categories
 

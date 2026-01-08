@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 import argparse
 import json
+import os
 import sys
 import urllib.request
 import urllib.parse
 import urllib.error
 
-BASE_URL = "http://localhost:9030/get_experience"
+BASE_URL = os.environ.get("GRAPH_EXP_READ_URL", "http://localhost:9030/get_experience")
 
 def get_details(unique_id):
     params = urllib.parse.urlencode({'id': unique_id})

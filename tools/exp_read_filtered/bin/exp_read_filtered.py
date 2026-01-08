@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
-BASE_URL = "http://localhost:9030/get_experience"
+BASE_URL = os.environ.get("GRAPH_EXP_READ_URL", "http://localhost:9030/get_experience")
 
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
 DEEPSEEK_MODEL = "deepseek-v3-1-terminus"

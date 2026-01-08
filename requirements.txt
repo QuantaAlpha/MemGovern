@@ -3,3 +3,7 @@ sweagent @ git+https://github.com/princeton-nlp/SWE-agent.git
 
 # Utilities used by scripts in this repo
 tqdm>=4.66.0
+
+# MemGovern experience memory server + experience card generation
+chromadb>=0.5.0
+openai>=1.0.0
