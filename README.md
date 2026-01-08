@@ -3,7 +3,7 @@
 <img src="figs/figure2.png" alt="MemGovern Figure 2" width="850"/>
 
 <h1 align="center" style="color: #2196F3; font-size: 24px; font-weight: 600; margin: 20px 0; line-height: 1.4;">
-  🧠 MemGovern: <span style="color: #555; font-weight: 400; font-size: 18px;"><em>Enhancing Code Agents with Experience Memory</em></span>
+  🌟 MemGovern: <span style="color: #555; font-weight: 400; font-size: 18px;"><em>Enhancing Code Agents with Experience Memory</em></span>
 </h1>
 
 <p align="center" style="font-size: 16px; color: #666; margin: 10px 0; font-weight: 500;">
