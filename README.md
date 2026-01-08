@@ -24,14 +24,6 @@
 
 </div>
 
-## 📰 News
-
-- **2026.01** 🎉 Released **MemGovern** artifact with configs, tools, and trajectory archives!
-- **2025.12** 🔬 Achieved **+9.4%** improvement on GPT-4o and **+8.2%** on Qwen3-235B via experience memory augmentation.
-- **2025.11** 📊 Completed comprehensive evaluation across 9 LLMs on SWE-Bench Verified.
-
-> 🔗 **Ecosystem**: [RepoMaster](https://github.com/QuantaAlpha/RepoMaster) · [SWE-Agent](https://github.com/princeton-nlp/SWE-agent) · [Team Homepage](https://quantaalpha.github.io)
-
 ---
 
 <div align="center" style="margin: 30px 0;">
@@ -185,28 +177,16 @@ python tools/experience_server.py --config tools/experience_subagent/config.yaml
 
 ---
 
-## 🖼️ Figure Gallery
+## 🖼️ Visuals
 
 <div align="center">
-  <img src="figs/overview.png" width="700" alt="MemGovern Workflow"/>
-  <p><em>MemGovern System Architecture: Experience-Enhanced Agent Pipeline</em></p>
+  <img src="figs/pie_chart_tools.jpg" width="860" alt="Tool Usage"/>
 </div>
 
 <br/>
 
 <div align="center">
-<table>
-<tr>
-<td align="center" width="50%">
-  <img src="figs/pie_chart_tools.jpg" width="380" alt="Tool Usage"/>
-  <p><em>Tool Usage Distribution</em></p>
-</td>
-<td align="center" width="50%">
-  <img src="figs/patch_or_experience_cases-5.png" width="380" alt="Case Study"/>
-  <p><em>Patch vs Experience Cases</em></p>
-</td>
-</tr>
-</table>
+  <img src="figs/patch_or_experience_cases-5.png" width="860" alt="Patch vs Experience Cases"/>
 </div>
 
 ---
@@ -259,18 +239,9 @@ QuantaAlpha was founded in **April 2025** by researchers from **Tsinghua Univers
 
 ---
 
-## 📖 Citation
+## Star History
 
-If you find MemGovern useful in your research, please cite:
-
-```bibtex
-@misc{memgovern2025,
-  title={MemGovern: Enhancing Code Agents with Governance-Aware Experience Memory},
-  author={QuantaAlpha Team},
-  year={2025},
-  howpublished={\url{https://github.com/QuantaAlpha/MemGovern}}
-}
-```
+[![Star History Chart](https://api.star-history.com/svg?repos=QuantaAlpha/MemGovern&type=Date)](https://www.star-history.com/#QuantaAlpha/MemGovern&Date)
 
 ---
 
