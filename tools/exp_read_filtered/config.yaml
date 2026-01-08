@@ -1,0 +1,24 @@
+tools:
+  exp_read_filtered:
+    signature: "exp_read_filtered <id>"
+    docstring: |
+      Fetch the full bug-fix experience for a single candidate, but only return it if it looks relevant to the CURRENT SWE problem.
+
+      This tool automatically reads the original SWE problem statement from the environment variable `PROBLEM_STATEMENT`
+      (the agent must NOT provide it as an argument), and uses a chat model to judge relevance.
+      If the experience is likely helpful, the full narrative is returned. Otherwise, it returns: `NOT_HELPFUL`.
+
+      Output sketch:
+        FIX EXPERIENCE:
+        ID:   <repo__issue_id>
+        Content:
+        <fix_experience...>
+
+      Usage examples:
+      - exp_read_filtered "<repo__issue_id>"
+    arguments:
+      - name: id
+        type: string
+        description: |
+          Experience entry ID to retrieve. Use an `id` returned by `exp_search` (copy it exactly), e.g. `<repo__issue_id>`.
+        required: true
