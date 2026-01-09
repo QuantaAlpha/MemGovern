@@ -7,3 +7,4 @@ tqdm>=4.66.0
 # MemGovern experience memory server + experience card generation
 chromadb>=0.5.0
 openai>=1.0.0
+sentence-transformers>=2.2.0
